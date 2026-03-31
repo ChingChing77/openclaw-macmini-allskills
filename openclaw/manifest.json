@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "type": "skill",
+  "name": "openclaw-editorial-desk",
+  "displayName": "OpenClaw Editorial Desk",
+  "version": "0.1.1",
+  "author": "Chargiie",
+  "authorId": "u-e3c59dba5a804391b506",
+  "description": "为非技术读者生成可切换场景的 AI 报纸版日报。支持产品早报、中国 AI 动向、工具雷达三种 profile，基于 X、官方 RSS 和关键词新闻检索做编辑筛选。",
+  "tags": [
+    "digest",
+    "editorial",
+    "ai-news",
+    "personalized-reading",
+    "news-aggregator",
+    "assistant_friendly"
+  ],
+  "category": "",
+  "installedFrom": "openclawmp",
+  "registryId": "s-f09f89a61478a23f",
+  "hasPackage": true
+}

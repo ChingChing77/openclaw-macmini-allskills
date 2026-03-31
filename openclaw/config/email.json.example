@@ -1,0 +1,11 @@
+{
+  "enabled": false,
+  "default_recipient": "",
+  "smtp": {
+    "host": "smtp.example.com",
+    "port": 465,
+    "username": "you@example.com",
+    "password": "app-password",
+    "use_ssl": true
+  }
+}

@@ -1,152 +1,279 @@
-# OpenClaw Agent Skill 🦞
+# OpenClaw Editorial Desk
 
-[中文文档](README_CN.md) | English
+这是一个给非技术读者准备的 AI 编辑部 skill。
 
-A comprehensive **Agent Skill** for installing, configuring, operating, and troubleshooting [OpenClaw](https://github.com/openclaw/openclaw) — a self-hosted, multi-channel AI agent gateway.
+它的目标不是把你时间线里最热的内容全部塞给你，而是像一张真正的报纸那样，先做取舍，再做呈现。你看到的应该是“值得读”的内容，而不是“吵得最响”的内容。
 
-## What is This?
+## 这个版本能做什么
 
-This is an Agent Skill designed for AI coding assistants (like Claude with Antigravity). Once installed, the AI assistant gains deep knowledge of OpenClaw and can help you with:
+- 不再只看 X，而是同时使用三层信源：
+  - 重点观察账号
+  - 官方 RSS
+  - 基于关键词的 Google News RSS 检索
+- 支持三种可切换阅读场景：
+  - `product_morning`
+  - `china_ai_watch`
+  - `tool_watch`
+- 生成报纸风格的 Markdown 和 HTML
+- 把关键词当成一级索引，而不是只盯着“谁发了”
+- 自动限制同一作者和同一题材的重复占版，让日报更像报纸而不是单账号精选
 
-- 🔧 **Installation & Updates** — Install, upgrade, or migrate OpenClaw
-- ⚙️ **Configuration** — Edit `openclaw.json`, set up models, manage secrets
-- 📡 **Channel Management** — Set up WhatsApp, Telegram, Discord, Slack, iMessage, and 15+ other channels
-- 🚀 **Gateway Operations** — Start, stop, restart, health check, remote access
-- 🤖 **Multi-Agent Routing** — Configure multiple agents with isolated workspaces and sessions
-- 🔒 **Security Hardening** — Audit, lock down access, manage tokens and secrets
-- 🔍 **Troubleshooting** — Diagnose and fix common errors from CLI and Gateway
+## 适合谁
 
-## Skill Structure
+这套 skill 默认服务的是非技术核心读者。
 
+它的编辑倾向很明确：
+
+- 更看重产品动作、公司变化、真实可用场景、值得点开的工具
+- 主动压低工程细节、benchmark 讨论、纯开发者术语和社交噪音
+
+## 当前可用的三个版本
+
+### `product_morning`
+
+适合看：
+
+- 产品发布
+- 平台动作
+- 中国 AI 公司变化
+- 公司与定价信号
+- 浏览器、文档、邮件、搜索、语音这类高频入口
+
+### `china_ai_watch`
+
+适合看：
+
+- 中国 AI 公司
+- 发布、合作、商业动作
+- 本地化应用入口
+
+这一版额外压低了 `港股`、`异动`、`概念股` 这类看盘式噪音，避免整份内容滑成股票摘要。
+
+### `tool_watch`
+
+适合看：
+
+- 值得点开的工具
+- 插件、自动化、工作流辅助
+- 浏览器和办公场景入口
+- 面向普通用户的 AI 应用
+
+## 包结构
+
+```text
+openclaw-editorial-desk/
+├── SKILL.md
+├── README.md
+├── skill.json
+├── install.sh
+├── config/
+│   ├── digest_profiles.json
+│   ├── settings.json.example
+│   ├── email.json.example
+│   ├── publish.json.example
+│   └── profiles/
+│       ├── product_morning.json
+│       ├── china_ai_watch.json
+│       └── tool_watch.json
+└── scripts/
+    ├── run_digest.py
+    ├── score_ai_timeline.py
+    ├── build_ai_editor_report_v2.py
+    ├── render_ai_newspaper_email.py
+    ├── external_sources.py
+    ├── profile_utils.py
+    ├── list_digest_profiles.py
+    └── publish_to_marketplace.py
 ```
-OpenClaw-Skill/
-├── SKILL.md                     # Main entry (core workflows, commands, troubleshooting)
-└── references/              
-    ├── architecture.md          # Gateway architecture, wire protocol, pairing, invariants
-    ├── agent_runtime.md         # Agent runtime, bootstrap, agent loop, hooks, timeouts
-    ├── bonjour.md               # Bonjour/mDNS: TXT keys, wide-area DNS-SD, debugging
-    ├── channel_routing.md       # Channel routing, session keys, Mattermost, BlueBubbles
-    ├── channels.md              # 20+ channel setup guides (WhatsApp, Telegram, Discord, etc.)
-    ├── clawhub.md               # ClawHub public skill registry, CLI commands
-    ├── gateway_internals.md     # Network model, lock, health, doctor, logging, background exec
-    ├── gateway_ops.md           # Gateway operations, service management
-    ├── heartbeat.md             # Heartbeat: config, delivery, visibility, HEARTBEAT.md
-    ├── media.md                 # Media: camera capture, images, audio/voice notes, transcription
-    ├── memory.md                # Memory system, vector search, hybrid BM25, QMD backend
-    ├── model_failover.md        # Model failover, OAuth, auth profiles, cooldowns
-    ├── multi_agent.md           # Multi-agent routing, bindings, per-agent config
-    ├── pairing.md               # Gateway pairing: node approval, CLI, API, auto-approval
-    ├── polls.md                 # Polls (Telegram, WhatsApp, Discord, MS Teams)
-    ├── presence_discovery.md    # Presence system, discovery (Bonjour/Tailscale)
-    ├── providers.md             # 20+ model providers (Anthropic, OpenAI, Ollama, etc.)
-    ├── queue.md                 # Command queue: steer/followup/collect modes
-    ├── security.md              # Auth, access control, hardening baseline
-    ├── streaming.md             # Block streaming, chunking, coalescing, preview modes
-    ├── thinking.md              # Thinking levels, verbose directives, reasoning visibility
-    ├── tui.md                   # TUI: keyboard shortcuts, slash commands, pickers, local shell
-    ├── voice.md                 # Talk Mode (voice interaction) + Voice Wake (wake words)
-    └── ... (51 reference files total)
-```
 
-**Total: ~5,500+ lines** of structured reference covering all core OpenClaw functionality.
+## 安装方式
 
-## Installation
-
-### For Antigravity (Claude)
-
-Copy the skill folder to your Antigravity skills directory:
+### 方式一：直接安装到 OpenClaw 工作区
 
 ```bash
-# Clone this repo
-git clone https://github.com/win4r/OpenClaw-Skill.git
-
-# Copy to your skills directory
-cp -r OpenClaw-Skill ~/.gemini/antigravity/skills/openclaw
+bash install.sh
 ```
 
-The skill will be automatically detected and triggered when you ask about OpenClaw-related tasks.
-
-### For Other AI Assistants
-
-The `SKILL.md` and `references/` files contain structured documentation that can be adapted for any AI assistant that supports skill/knowledge injection.
-
-## Usage Examples
-
-Once installed, just ask naturally:
-
-| What You Say | What the AI Does |
-|---|---|
-| "Help me upgrade OpenClaw" | Runs `npm install -g openclaw@latest`, `openclaw doctor`, restarts Gateway, verifies |
-| "Set up a Telegram bot" | Walks through bot creation, token setup, config, and verification |
-| "Gateway is not responding" | Runs diagnostic command ladder: status → logs → doctor → channels probe |
-| "Lock down my OpenClaw security" | Runs security audit, applies hardened baseline, fixes permissions |
-| "Add a second agent for work" | Creates agent, sets up workspace, configures bindings, restarts |
-| "EADDRINUSE error" | Identifies port conflict, runs `openclaw gateway --force` or changes port |
-
-## Key Commands Quick Reference
+### 方式二：手动复制
 
 ```bash
-# Status & Health
-openclaw status                    # Overall status
-openclaw gateway status            # Gateway daemon status
-openclaw doctor                    # Diagnose issues
-openclaw channels status --probe   # Channel health
-
-# Gateway Management
-openclaw gateway install           # Install as system service
-openclaw gateway start/stop/restart
-
-# Configuration
-openclaw config get <path>         # Read config value
-openclaw config set <path> <value> # Set config value
-openclaw configure                 # Interactive wizard
-
-# Security
-openclaw security audit            # Check security posture
-openclaw security audit --fix      # Auto-fix issues
-openclaw secrets reload            # Reload secret refs
-
-# Channels
-openclaw channels add              # Add channel (wizard)
-openclaw channels login            # WhatsApp QR pairing
-openclaw channels list             # Show configured channels
-
-# Models
-openclaw models set <model>        # Set default model
-openclaw models status --probe     # Check auth status
+cp -R openclaw-editorial-desk ~/.openclaw/workspace/skills/openclaw-editorial-desk
 ```
 
-## Documentation Source
+## 运行前提
 
-This skill is built from the official [OpenClaw Documentation](https://docs.openclaw.ai/), covering:
+1. 先安装 `x-cli`，路径默认是 `~/.openclaw/workspace/skills/x-cli`
+2. 确保 `x-cli/.venv` 已创建
+3. 确保 `x-cli` 已完成登录和 cookie 配置
+4. 本机有 Python 3.11+
 
-- [Install](https://docs.openclaw.ai/install)
-- [Gateway Architecture](https://docs.openclaw.ai/concepts/architecture)
-- [Agent Runtime](https://docs.openclaw.ai/concepts/agent)
-- [Agent Loop](https://docs.openclaw.ai/concepts/agent-loop)
-- [Configuration](https://docs.openclaw.ai/gateway/configuration)
-- [Channels](https://docs.openclaw.ai/channels)
-- [Model Providers](https://docs.openclaw.ai/providers)
-- [Model Failover & OAuth](https://docs.openclaw.ai/concepts/model-failover)
-- [Tools](https://docs.openclaw.ai/tools)
-- [Thinking Levels](https://docs.openclaw.ai/tools/thinking)
-- [Command Queue](https://docs.openclaw.ai/concepts/queue)
-- [Streaming & Chunking](https://docs.openclaw.ai/concepts/streaming)
-- [Memory & Vector Search](https://docs.openclaw.ai/concepts/memory)
-- [ClawHub Registry](https://docs.openclaw.ai/tools/clawhub)
-- [Multi-Agent Routing](https://docs.openclaw.ai/concepts/multi-agent)
-- [Talk Mode & Voice Wake](https://docs.openclaw.ai/nodes/talk)
-- [Polls](https://docs.openclaw.ai/automation/poll)
-- [Presence & Discovery](https://docs.openclaw.ai/concepts/presence)
-- [ACP Agents](https://docs.openclaw.ai/pi)
-- [Security](https://docs.openclaw.ai/gateway/security)
-- [Troubleshooting](https://docs.openclaw.ai/gateway/troubleshooting)
-- [CLI Reference](https://docs.openclaw.ai/cli)
+这套 skill 只在“抓 X 内容”这一步依赖 `x-cli` 的虚拟环境。后续的排序、写稿、HTML 渲染都走普通 Python 运行时。
 
-## License
+## 基本用法
 
-This skill is provided as-is for use with AI assistants. OpenClaw itself is [MIT licensed](https://github.com/openclaw/openclaw/blob/main/LICENSE).
+```bash
+python scripts/list_digest_profiles.py
+python scripts/run_digest.py --profile product_morning
+python scripts/run_digest.py --profile china_ai_watch
+python scripts/run_digest.py --profile tool_watch
+```
 
-## Contributing
+如果没有配置 SMTP，它依然会生成 Markdown 和 HTML，只是自动跳过发邮件。
 
-Issues and PRs welcome! If OpenClaw releases new features or changes, feel free to update the reference files accordingly.
+默认输出目录是：
+
+```text
+~/Desktop/myopenclaw/digests/
+```
+
+## 配置项
+
+### 通用设置
+
+先复制：
+
+```bash
+cp config/settings.json.example config/settings.json
+```
+
+可配置字段：
+
+- `output_root`
+- `timezone`
+- `x_cli_dir`
+- `email_enabled`
+- `default_recipient`
+
+### 邮件发送
+
+先复制：
+
+```bash
+cp config/email.json.example config/email.json
+```
+
+然后填入 SMTP 信息。
+
+### 发布到 openclawmp
+
+先复制：
+
+```bash
+cp config/publish.json.example config/publish.json
+```
+
+或者使用环境变量：
+
+- `OPENCLAWMP_TOKEN`
+- `OPENCLAWMP_DEVICE_ID`
+- 可选 `OPENCLAWMP_API_BASE`
+
+## 发布命令
+
+只打包：
+
+```bash
+python scripts/publish_to_marketplace.py --dry-run
+```
+
+打包并发布：
+
+```bash
+python scripts/publish_to_marketplace.py --publish
+```
+
+## 当前版本包含什么
+
+`0.1.x` 这一阶段，重点是把它变成一个能分享、能跑通、能让别人看懂方向的编辑部 skill。
+
+已经包含：
+
+- 多信源抓取
+- 按场景切换的 profile 体系
+- 关键词优先的编辑索引
+- 报纸风格 Markdown / HTML 输出
+- 不同场景下的版面切换
+
+还没有包含：
+
+- Notion 书架同步
+- 从 Notion 阅读笔记回流反馈
+- 网页正文抓取和扩展阅读
+- 多天级别的编辑记忆
+
+## 后续规划
+
+下一阶段不是盲目加更多信源，而是把它从“日报生成器”推进成“阅读系统”。
+
+### 1. Notion 书架
+
+目标：
+
+- 每一期内容直接进入 Notion
+- 日报、周报、专题页、待读清单都沉淀在一个阅读书架里
+- 可以按日期、profile、主题、来源检索和回看
+
+预计会增加：
+
+- Notion 数据库结构
+- 自动创建 issue 页面
+- 保存 Markdown、HTML、摘要、封面字段和 profile 元数据
+
+### 2. 阅读反馈回流
+
+目标：
+
+- 你在 Notion 里的阅读笔记直接变成编辑部反馈
+- 批注、判断、收藏行为都会影响后续版面
+
+预计会增加：
+
+- 拉取 Notion 笔记和标签
+- 将笔记映射回具体条目或条目簇
+- 调整信源权重、关键词权重、头版与短讯的选择逻辑
+
+### 3. 不只是日报
+
+目标：
+
+- 做成书架，而不是只做一份日报
+
+后续会扩成：
+
+- 每日早报
+- 每周回顾
+- 专题页
+- 公司观察页
+- 待读清单
+
+### 4. 更成熟的抓源层
+
+当前抓源层故意保持轻量，先验证阅读价值。
+
+接下来更可能补的方向：
+
+- 更多稳定 RSS
+- 网页正文抓取
+- 更强的 Google News 去重
+- 有选择地接入 Reddit、YouTube、播客源和中文平台内容
+
+### 5. 编辑记忆
+
+目标：
+
+- 不要连续几天重复讲同一个角度
+- 学会记住读者真正保留和在意的内容
+
+这会需要：
+
+- issue 级记忆
+- 信源表现历史
+- 基于反馈的版面调整
+
+## 这次发布的意义
+
+这个版本已经足够拿来分享，因为它至少把三件事讲清楚了：
+
+- 非技术读者的 AI 日报，首先要做的是信源设计
+- 关键词索引必须和账号源并列，而不是可有可无
+- 面向真实阅读的 AI 日报，应该是“编辑过的”，而不是“堆出来的”

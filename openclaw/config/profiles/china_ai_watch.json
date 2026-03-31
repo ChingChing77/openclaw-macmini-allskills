@@ -1,0 +1,137 @@
+{
+  "reader_profile": {
+    "summary": "重点看中国 AI 公司、平台和商业动作。",
+    "prefer": ["中国 AI 产品上线", "中国公司融资与合作", "本地化应用场景", "国内公司竞争格局"],
+    "avoid": ["纯海外开发者讨论", "无业务含义的技术细节", "泛创业鸡汤"]
+  },
+  "fetch_plan": {
+    "x_timeline": {
+      "enabled": true,
+      "count": 110
+    },
+    "external_hours_back": 96
+  },
+  "core_sources": [
+    {"handle": "shao__meng", "tier": "core", "topics": ["china", "commentary", "product"], "signal_weight": 0.9, "noise_penalty": 0.16, "reason": "中文 AI 观察"},
+    {"handle": "dotey", "tier": "core", "topics": ["china", "commentary", "product"], "signal_weight": 0.84, "noise_penalty": 0.18, "reason": "中文产品解释"},
+    {"handle": "MiniMax_AI", "tier": "core", "topics": ["china", "company", "product"], "signal_weight": 0.8, "noise_penalty": 0.18, "reason": "中国 AI 公司官方动作"},
+    {"handle": "KimiProduct", "tier": "core", "topics": ["china", "product", "consumer"], "signal_weight": 0.82, "noise_penalty": 0.16, "reason": "面向普通用户的中国 AI 产品"},
+    {"handle": "OpenAI", "tier": "watch", "topics": ["official", "platform"], "signal_weight": 0.58, "noise_penalty": 0.18, "reason": "国际平台对照"},
+    {"handle": "AnthropicAI", "tier": "watch", "topics": ["official", "platform"], "signal_weight": 0.56, "noise_penalty": 0.18, "reason": "国际平台对照"}
+  ],
+  "external_sources": [
+    {
+      "source_key": "openai_news",
+      "source_name": "OpenAI News",
+      "driver": "rss",
+      "url": "https://openai.com/news/rss.xml",
+      "max_items": 4,
+      "tier": "watch",
+      "topics": ["official", "org", "platform"],
+      "signal_weight": 0.64,
+      "noise_penalty": 0.18
+    },
+    {
+      "source_key": "google_ai_blog",
+      "source_name": "Google AI Blog",
+      "driver": "rss",
+      "url": "https://blog.google/technology/ai/rss/",
+      "max_items": 4,
+      "tier": "watch",
+      "topics": ["official", "org", "platform"],
+      "signal_weight": 0.62,
+      "noise_penalty": 0.18
+    }
+  ],
+  "search_queries": [
+    {
+      "source_key": "china_ai_company_news",
+      "source_name": "Google News / 中国 AI 公司新闻",
+      "driver": "google_news_rss",
+      "query": "(\"月之暗面\" OR 智谱 OR DeepSeek OR MiniMax OR 豆包 OR 通义 OR 夸克 OR 百川 OR 零一万物) (发布 OR 上线 OR 产品 OR 应用 OR 融资 OR 合作) when:3d",
+      "locale": "zh-CN",
+      "region": "CN",
+      "edition": "CN:zh-Hans",
+      "max_items": 8,
+      "tier": "core",
+      "topics": ["news", "china", "company", "product"],
+      "signal_weight": 0.88,
+      "noise_penalty": 0.14
+    },
+    {
+      "source_key": "china_ai_business_moves",
+      "source_name": "Google News / 中国 AI 商业动作",
+      "driver": "google_news_rss",
+      "query": "(\"月之暗面\" OR 智谱 OR DeepSeek OR MiniMax OR 豆包 OR 通义) (融资 OR 收购 OR 合作 OR 商业化 OR 企业版) when:5d",
+      "locale": "zh-CN",
+      "region": "CN",
+      "edition": "CN:zh-Hans",
+      "max_items": 6,
+      "tier": "core",
+      "topics": ["news", "china", "company", "business"],
+      "signal_weight": 0.86,
+      "noise_penalty": 0.14
+    },
+    {
+      "source_key": "china_ai_consumer_apps",
+      "source_name": "Google News / 中国 AI 应用入口",
+      "driver": "google_news_rss",
+      "query": "(Kimi OR 豆包 OR 通义 OR 夸克 OR DeepSeek) (浏览器 OR 搜索 OR 文档 OR 语音 OR 应用 OR 助手) when:4d",
+      "locale": "zh-CN",
+      "region": "CN",
+      "edition": "CN:zh-Hans",
+      "max_items": 6,
+      "tier": "watch",
+      "topics": ["news", "china", "workflow", "consumer"],
+      "signal_weight": 0.8,
+      "noise_penalty": 0.16
+    }
+  ],
+  "keyword_indexes": {
+    "china_ai": {
+      "label": "中国 AI 动向",
+      "weight": 14,
+      "keywords": ["月之暗面", "智谱", "minimax", "deepseek", "豆包", "通义", "夸克", "百度", "阿里", "腾讯", "字节", "零一万物", "商汤", "国产大模型"]
+    },
+    "company_moves": {
+      "label": "公司动作与商业信号",
+      "weight": 12,
+      "keywords": ["融资", "收购", "合作", "定价", "订阅", "企业版", "商业化", "战略", "enterprise", "funding", "acquisition", "partnership"]
+    },
+    "product_launch": {
+      "label": "重要产品发布",
+      "weight": 10,
+      "keywords": ["推出", "发布", "上线", "开源", "功能更新", "launch", "release", "preview"]
+    },
+    "work_and_life": {
+      "label": "工作与生活场景",
+      "weight": 7,
+      "keywords": ["浏览器", "搜索", "邮件", "文档", "表格", "会议", "写作", "语音", "browser", "search", "email", "docs", "calendar", "voice"]
+    },
+    "platform_moves": {
+      "label": "平台动作",
+      "weight": 8,
+      "keywords": ["chatgpt", "openai", "claude", "gemini", "kimi", "deepseek", "豆包", "通义", "夸克"]
+    }
+  },
+  "deprioritize_keywords": ["benchmark", "eval", "evaluation", "inference", "latency", "tokens", "pull request", "sdk", "api docs", "api", "claude code", "coding agent", "codex", "cursor", "vitest", "港股", "概念股", "异动", "股价", "大涨", "涨近", "大摩", "融资客"],
+  "hard_filters": {
+    "blocked_handles": ["pledis_17", "gamzazmag", "flamehanie", "dwkg0218", "moeum_zip", "hongshuji", "YOGURT_0218", "nobeandraw", "lilyxoxoles", "raffine_svtww", "ph970406", "woonwoocat", "pupuwaifu", "Tetris_mw", "neconomayuge", "vianny_acoustic"],
+    "blocked_terms": ["giveaway", "stan", "fan meeting", "reservation for on-site pick up", "lucky draw", "photo card", "세븐틴", "SEVENTEEN", "pickup reservation"]
+  },
+  "score_rules": {
+    "base": 8,
+    "core_source_bonus": 18,
+    "watch_source_bonus": 6,
+    "multiple_keyword_groups_bonus": 6,
+    "engagement_like_divisor": 320,
+    "engagement_retweet_divisor": 90,
+    "retweet_penalty": 10,
+    "short_generic_penalty": 10,
+    "official_source_fact_bonus": 2,
+    "opinion_penalty": 4,
+    "deprioritize_penalty": 5,
+    "require_source_or_keyword": true,
+    "min_digest_score": 22
+  }
+}

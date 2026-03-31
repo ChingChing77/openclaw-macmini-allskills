@@ -1,377 +1,273 @@
 ---
-name: openclaw
-description: Comprehensive guide for installing, configuring, operating, and troubleshooting OpenClaw — a self-hosted, multi-channel AI agent gateway. Use when the user asks about OpenClaw setup, configuration, channel management (WhatsApp/Telegram/Discord/Slack/iMessage/etc.), model provider setup, Gateway operations, multi-agent routing, security hardening, troubleshooting, or any maintenance task related to their local OpenClaw installation. Also use when encountering errors from `openclaw` CLI commands or the Gateway daemon.
+name: clawteam
+description: "Multi-agent swarm coordination via the ClawTeam CLI. Use when the user wants to create agent teams, spawn multiple agents to work in parallel, coordinate tasks with dependencies, broadcast messages between agents, monitor progress via kanban board, or launch pre-built team templates (hedge-fund, code-review, research-paper). ClawTeam uses git worktree isolation + tmux + filesystem-based messaging. Trigger phrases: team, swarm, multi-agent, clawteam, spawn agents, parallel agents, agent team."
 ---
 
-# OpenClaw Maintenance Skill
+# ClawTeam — Multi-Agent Swarm Coordination
 
-OpenClaw is a self-hosted, open-source (MIT) gateway that routes AI agents across WhatsApp, Telegram, Discord, Slack, iMessage, Signal, and 15+ other channels simultaneously. It runs on macOS, Linux, or Windows.
+## Overview
 
-## Reference Files
+ClawTeam is a CLI tool (`clawteam`) for orchestrating multiple AI agents as self-organizing swarms. It uses git worktree isolation, tmux windows, and filesystem-based messaging. OpenClaw is the default agent backend.
 
-| Reference | Coverage |
-|---|---|
-| [channels.md](references/channels.md) | Per-channel setup (WhatsApp, Telegram, Discord, etc.) |
-| [channel_troubleshooting.md](references/channel_troubleshooting.md) | Per-channel failure signatures and walkthroughs |
-| [tools.md](references/tools.md) | Tools inventory (profiles, groups, all built-in tools) |
-| [exec.md](references/exec.md) | Exec tool: parameters, config, PATH, security, process tool |
-| [exec_approvals.md](references/exec_approvals.md) | Exec approvals: allowlists, safe bins, approval flow |
-| [browser.md](references/browser.md) | Browser tool: profiles, CDP, relay, SSRF, Control API |
-| [web_tools.md](references/web_tools.md) | Web tools: Brave, Perplexity, Gemini search providers |
-| [pdf_tool.md](references/pdf_tool.md) | PDF tool: native/fallback modes, config, page filtering |
-| [elevated.md](references/elevated.md) | Elevated mode: /elevated directives, sandbox breakout |
-| [lobster.md](references/lobster.md) | Lobster: typed workflow runtime with approvals |
-| [llm_task.md](references/llm_task.md) | LLM Task: JSON-only LLM step for structured output |
-| [openprose.md](references/openprose.md) | OpenProse: multi-agent program runtime |
-| [plugins.md](references/plugins.md) | Plugins: official list, config, manifest, CLI, authoring |
-| [skills.md](references/skills.md) | Skills: locations, config, ClawHub, watcher, token impact |
-| [providers.md](references/providers.md) | Model provider setup |
-| [multi_agent.md](references/multi_agent.md) | Multi-agent routing |
-| [nodes.md](references/nodes.md) | Nodes (iOS/Android/macOS/headless) |
-| [security.md](references/security.md) | Security hardening |
-| [secrets.md](references/secrets.md) | Secrets management (SecretRef, vault) |
-| [sandboxing.md](references/sandboxing.md) | Sandboxing (Docker isolation) |
-| [config_reference.md](references/config_reference.md) | Full config field reference |
-| [gateway_ops.md](references/gateway_ops.md) | Gateway operations |
-| [remote_access.md](references/remote_access.md) | Remote access, SSH, Tailscale, web dashboard |
-| [sessions.md](references/sessions.md) | Session management, DM isolation, lifecycle, compaction |
-| [hooks.md](references/hooks.md) | Hooks: internal event hooks, HTTP webhooks, authoring, CLI |
-| [automation.md](references/automation.md) | Cron jobs, webhooks, Gmail Pub/Sub |
-| [acp_agents.md](references/acp_agents.md) | ACP agents: spawn external AI runtimes (Codex, Claude, etc.) |
-| [install.md](references/install.md) | Installation, updating, rollback, migration, uninstall |
-| [web_ui.md](references/web_ui.md) | Web surfaces: Dashboard, Control UI, WebChat |
-| [slash_commands.md](references/slash_commands.md) | Chat slash commands (/new, /model, /acp, etc.) |
-| [platforms.md](references/platforms.md) | Platform-specific guides (macOS, iOS, Android, Linux, Windows) |
-| [diffs_firecrawl.md](references/diffs_firecrawl.md) | Diffs plugin + Firecrawl anti-bot fallback |
-| [subagents.md](references/subagents.md) | Sub-agents: nested spawning, thread binding, announce, tool policy |
-| [memory.md](references/memory.md) | Memory system, vector search, hybrid BM25, compaction, QMD backend |
-| [architecture.md](references/architecture.md) | Gateway architecture, wire protocol, pairing, invariants |
-| [agent_runtime.md](references/agent_runtime.md) | Agent runtime, bootstrap files, agent loop, hooks, timeouts |
-| [streaming.md](references/streaming.md) | Streaming + chunking: block streaming, coalescing, preview modes |
-| [queue.md](references/queue.md) | Command queue: modes (steer/followup/collect), concurrency, per-session |
-| [model_failover.md](references/model_failover.md) | Model failover, OAuth, auth profiles, cooldowns, billing disables |
-| [clawhub.md](references/clawhub.md) | ClawHub: public skill registry, CLI commands, publish/install |
-| [thinking.md](references/thinking.md) | Thinking levels, verbose directives, reasoning visibility |
-| [polls.md](references/polls.md) | Polls: Telegram, WhatsApp, Discord, MS Teams |
-| [voice.md](references/voice.md) | Talk Mode (voice interaction) + Voice Wake (wake words) |
-| [presence_discovery.md](references/presence_discovery.md) | Presence system, discovery (Bonjour/Tailscale), transports |
-| [gateway_internals.md](references/gateway_internals.md) | Network model, gateway lock, health checks, doctor, logging, background exec |
-| [heartbeat.md](references/heartbeat.md) | Heartbeat: config, delivery, visibility, HEARTBEAT.md, per-agent |
-| [bonjour.md](references/bonjour.md) | Bonjour/mDNS: TXT keys, wide-area DNS-SD, debugging, failure modes |
-| [pairing.md](references/pairing.md) | Gateway pairing: node approval, CLI, API, auto-approval, storage |
-| [tui.md](references/tui.md) | TUI: keyboard shortcuts, slash commands, pickers, local shell, delivery |
-| [media.md](references/media.md) | Media: camera capture, images, audio/voice notes, transcription |
-| [channel_routing.md](references/channel_routing.md) | Channel routing, session keys, agent selection, Mattermost, BlueBubbles |
+**CLI binary**: `clawteam` (installed via pip, available in PATH)
 
+## Quick Start
 
-
-## Quick Reference
-
-### Key Paths
-
-| Path | Purpose |
-|---|---|
-| `~/.openclaw/openclaw.json` | Main config (JSON5) |
-| `~/.openclaw/.env` | Global env fallback |
-| `~/.openclaw/workspace` | Default agent workspace |
-| `~/.openclaw/agents/<id>/` | Per-agent state + sessions |
-| `~/.openclaw/skills/` | Managed/local skills |
-| `~/.openclaw/agents/<id>/qmd/` | QMD memory backend state |
-| `~/.openclaw/agents/<id>/agent/auth-profiles.json` | Auth profiles + OAuth tokens |
-| `OPENCLAW_CONFIG_PATH` | Override config location |
-| `OPENCLAW_STATE_DIR` | Override state directory |
-| `OPENCLAW_HOME` | Override home directory |
-
-### Essential Commands
-
-```
-openclaw status                    # Overall status
-openclaw gateway status            # Gateway daemon status
-openclaw gateway status --deep     # Deep scan including system services
-openclaw doctor                    # Diagnose config/service issues
-openclaw doctor --fix              # Auto-fix safe issues
-openclaw logs --follow             # Tail gateway logs
-openclaw channels status --probe   # Channel health check
-openclaw security audit            # Security posture check
-openclaw security audit --fix      # Auto-fix security issues
-openclaw update                    # Self-update
-openclaw dashboard                 # Open Control UI in browser
-openclaw tui                       # Terminal UI (interactive REPL)
-openclaw agent                     # Direct agent interaction via CLI
-openclaw health                    # Health check
-openclaw usage                     # Usage tracking
-openclaw config validate           # Validate config file
-openclaw config file               # Print active config path
-openclaw sessions cleanup          # Session disk cleanup
-openclaw agents bindings           # Agent-channel bindings
-openclaw agents bind               # Bind agent to account
-openclaw agents unbind             # Unbind agent
-openclaw update --dry-run          # Preview update
-openclaw system presence           # View connected clients/nodes
-openclaw system heartbeat last     # Last heartbeat info
-openclaw system heartbeat now      # Trigger heartbeat immediately
-openclaw memory search <query>     # CLI memory search
-openclaw docs <query>              # Search OpenClaw docs
-openclaw nodes pending             # List pending pairing requests
-openclaw nodes approve <id>        # Approve node pairing
-openclaw nodes status              # Show all paired nodes
-openclaw health --json             # Full health snapshot (JSON)
-openclaw message send --media <p>  # Send media message
-```
-
-### Default Gateway
-
-- Bind: `127.0.0.1:18789` (loopback)
-- Dashboard: `http://127.0.0.1:18789/`
-- Protocol: WebSocket (JSON text frames)
-
-## Core Workflow
-
-### Diagnosing Issues
-
-Always follow this command ladder:
-
-1. `openclaw status` — quick overview
-2. `openclaw gateway status` — daemon running? RPC probe ok?
-3. `openclaw logs --follow` — watch for errors
-4. `openclaw doctor` — config/service diagnostics
-5. `openclaw channels status --probe` — per-channel health
-
-### Starting / Restarting Gateway
+### One-Command Template Launch (Recommended)
 
 ```bash
-# Foreground with verbose logging
-openclaw gateway --port 18789 --verbose
-
-# Force-kill existing listener then start
-openclaw gateway --force
-
-# Service management (launchd on macOS, systemd on Linux)
-openclaw gateway install
-openclaw gateway start
-openclaw gateway stop
-openclaw gateway restart
+# Launch a pre-built team from a template
+clawteam launch hedge-fund --team fund1
+clawteam launch code-review --team review1
+clawteam launch research-paper --team paper1
 ```
+
+### Manual Team Setup
+
+```bash
+# 1. Create team with leader
+clawteam team spawn-team my-team -d "Build a web app" -n leader
+
+# 2. Create tasks with dependencies
+clawteam task create my-team "Design API schema" -o architect
+# Returns task ID, e.g., abc123
+
+clawteam task create my-team "Implement auth" -o backend --blocked-by abc123
+clawteam task create my-team "Build frontend" -o frontend --blocked-by abc123
+clawteam task create my-team "Write tests" -o tester
+
+# 3. Spawn agents (each gets its own tmux window + git worktree)
+clawteam spawn -t my-team -n architect --task "Design the API schema for a web app"
+clawteam spawn -t my-team -n backend --task "Implement OAuth2 authentication"
+clawteam spawn -t my-team -n frontend --task "Build React dashboard"
+
+# 4. Monitor
+clawteam board show my-team        # Kanban view
+clawteam board attach my-team      # Tmux tiled view (all agents side-by-side)
+clawteam board serve --port 8080   # Web dashboard
+```
+
+## Command Reference
+
+### Team Management
+
+| Command | Description |
+|---------|-------------|
+| `clawteam team spawn-team <name> -d "<desc>" -n <leader>` | Create team |
+| `clawteam team discover` | List all teams |
+| `clawteam team status <team>` | Show team members and info |
+| `clawteam team cleanup <team> --force` | Delete team and all data |
+
+### Task Management
+
+| Command | Description |
+|---------|-------------|
+| `clawteam task create <team> "<subject>" -o <owner> [-d "<desc>"] [--blocked-by <id>]` | Create task |
+| `clawteam task list <team> [--owner <name>]` | List tasks (filterable) |
+| `clawteam task update <team> <id> --status <status>` | Update status |
+| `clawteam task get <team> <id>` | Get single task |
+| `clawteam task stats <team>` | Timing statistics |
+| `clawteam task wait <team>` | Block until all tasks complete |
+
+**Task statuses**: `pending`, `in_progress`, `completed`, `blocked`
+
+**Dependency auto-resolution**: When a blocking task completes, dependent tasks automatically change from `blocked` to `pending`.
+
+**Task locking**: When a task moves to `in_progress`, it is locked by the calling agent. Other agents cannot claim it unless they use `--force`. Stale locks from dead agents are automatically released.
+
+### Agent Spawning
+
+**IMPORTANT**: Always use the default command (`openclaw`) — do NOT override to `claude` or other agents. The default handles permissions, prompt injection, and nesting detection correctly. If you specify `claude` as the command, agents will get stuck on interactive permission prompts.
+
+```bash
+# Default (RECOMMENDED): spawns openclaw tui in tmux with prompt
+clawteam spawn -t <team> -n <name> --task "<task description>"
+
+# Explicit backend (still uses openclaw by default)
+clawteam spawn tmux -t <team> -n <name> --task "<task>"
+clawteam spawn subprocess -t <team> -n <name> --task "<task>"
+
+# With git worktree isolation
+clawteam spawn -t <team> -n <name> --task "<task>" --workspace --repo /path/to/repo
+```
+
+Each spawned agent gets:
+- Its own tmux window (visible via `board attach`)
+- Its own git worktree branch (`clawteam/{team}/{agent}`)
+- An auto-injected coordination prompt (how to use clawteam CLI)
+- Environment variables: `CLAWTEAM_AGENT_NAME`, `CLAWTEAM_TEAM_NAME`, etc.
+
+**Spawn safety features:**
+- Commands are pre-validated before launch — you get a clear error if the agent CLI is not installed
+- If a spawn fails, the registered team member and worktree are automatically rolled back
+- Claude Code and Codex workspace trust prompts are auto-confirmed in fresh worktrees
+
+### Messaging
+
+| Command | Description |
+|---------|-------------|
+| `clawteam inbox send <team> <to> "<msg>" --from <sender>` | Point-to-point message |
+| `clawteam inbox broadcast <team> "<msg>" --from <sender>` | Broadcast to all |
+| `clawteam inbox peek <team> -a <agent>` | Peek without consuming |
+| `clawteam inbox receive <team>` | Consume messages |
+| `clawteam inbox log <team>` | View message history |
+
+### Monitoring
+
+| Command | Description |
+|---------|-------------|
+| `clawteam board show <team>` | Kanban board (rich terminal) |
+| `clawteam board overview` | All teams overview |
+| `clawteam board live <team>` | Live-refreshing board |
+| `clawteam board attach <team>` | Tmux tiled view |
+| `clawteam board serve --port 8080` | Web dashboard |
+
+### Cost Tracking
+
+| Command | Description |
+|---------|-------------|
+| `clawteam cost report <team> --input-tokens <N> --output-tokens <N> --cost-cents <N>` | Report usage |
+| `clawteam cost show <team>` | Show summary |
+| `clawteam cost budget <team> <dollars>` | Set budget |
+
+### Templates
+
+| Command | Description |
+|---------|-------------|
+| `clawteam template list` | List available templates |
+| `clawteam template show <name>` | Show template details |
+| `clawteam launch <template> [--team-name <name>] [--goal "<goal>"]` | Launch from template |
+
+**Built-in templates**: `hedge-fund`, `code-review`, `research-paper`
 
 ### Configuration
 
-Edit config via any method:
+```bash
+clawteam config show                           # Show all settings
+clawteam config set transport file             # Set transport backend
+clawteam config set skip_permissions true      # Auto-skip permission prompts
+clawteam config health                         # System health check
+```
+
+### Other Commands
+
+| Command | Description |
+|---------|-------------|
+| `clawteam lifecycle idle <team> --agent <name>` | Report agent idle |
+| `clawteam session save <team> --session-id <id>` | Save session for resume |
+| `clawteam plan submit <team> "<plan>" --from <agent>` | Submit plan for approval (team-scoped storage) |
+| `clawteam workspace list <team>` | List git worktrees |
+| `clawteam workspace merge <team> --agent <name>` | Merge agent branch |
+
+## JSON Output
+
+Add `--json` before any subcommand for machine-readable output:
 
 ```bash
-# Interactive wizard
-openclaw onboard                    # Full setup
-openclaw configure                  # Config wizard
-
-# CLI one-liners
-openclaw config get <path>          # Read value
-openclaw config set <path> <value>  # Set value (JSON5 or raw string)
-openclaw config unset <path>        # Remove value
-
-# Direct edit
-# Edit ~/.openclaw/openclaw.json (JSON5 format)
-# Gateway hot-reloads on save (if gateway.reload.mode != "off")
+clawteam --json task list my-team
+clawteam --json team status my-team
 ```
 
-Minimal config example:
+## Typical Workflow
 
-```json5
-{
-  agents: { defaults: { workspace: "~/.openclaw/workspace" } },
-  channels: { whatsapp: { allowFrom: ["+15555550123"] } },
-}
+1. **User says**: "Create a team to build a web app"
+2. **You do**: `clawteam team spawn-team webapp -d "Build web app" -n leader`
+3. **Create tasks**: Use `clawteam task create` with `--blocked-by` for dependencies
+4. **Spawn agents**: Use `clawteam spawn` for each worker
+5. **Monitor**: Start a background polling loop immediately — do NOT wait for user to ask
+6. **Communicate**: Use `clawteam inbox broadcast` for team-wide updates
+7. **Deliver**: Proactively send final results to the user as soon as all tasks complete
+8. **Cleanup**: `clawteam cost show`, `clawteam task stats`, merge worktrees, then `clawteam team cleanup webapp --force`
+
+## Leader Orchestration Pattern
+
+When YOU are the leader agent, follow this pattern to autonomously manage a swarm:
+
+### Phase 1: Analyze & Plan
+```
+1. Understand the user's goal
+2. Break it into independent subtasks
+3. Identify dependencies between tasks (what must finish before what)
+4. Decide how many worker agents are needed
 ```
 
-### Channel Setup
+### Phase 2: Setup
+```bash
+# Create team
+clawteam team spawn-team <team> -d "<goal description>" -n leader
 
-For detailed per-channel setup, see [references/channels.md](references/channels.md).
-For per-channel troubleshooting (failure signatures, setup walkthroughs), see [references/channel_troubleshooting.md](references/channel_troubleshooting.md).
-For plugins adding new channels (Matrix, Nostr, MS Teams, etc.), see [references/plugins.md](references/plugins.md).
+# Create tasks with dependency chains
+clawteam task create <team> "Design API" -o architect
+# Save the returned task ID (e.g., abc123)
+clawteam task create <team> "Build backend" -o backend --blocked-by abc123
+clawteam task create <team> "Build frontend" -o frontend --blocked-by abc123
+clawteam task create <team> "Integration tests" -o tester --blocked-by <backend-id>,<frontend-id>
+```
 
-Quick channel add:
+### Phase 3: Spawn Workers
+```bash
+# Each spawn launches an openclaw tui in its own tmux window
+clawteam spawn -t <team> -n architect --task "Design REST API schema for <goal>"
+clawteam spawn -t <team> -n backend --task "Implement backend based on API schema"
+clawteam spawn -t <team> -n frontend --task "Build React frontend"
+clawteam spawn -t <team> -n tester --task "Write and run integration tests"
+```
+
+### Phase 4: Monitor Loop
+
+**IMPORTANT**: Start monitoring immediately after spawning — do NOT wait for the user to ask for status updates. Run the monitor loop in the background right away so you can:
+1. **Push mid-progress updates proactively** — when ~50% of tasks complete, send the user a brief status update (e.g. "4/7 agents done, 3 still working"). Do NOT wait for them to ask.
+2. **Deliver final results immediately** when all tasks complete.
 
 ```bash
-# Interactive wizard
-openclaw channels add
-
-# Non-interactive
-openclaw channels add --channel telegram --account default --name "My Bot" --token $BOT_TOKEN
-openclaw channels login --channel whatsapp     # QR pairing for WhatsApp
-openclaw channels status --probe               # Verify
+# Poll task status every 30-60 seconds
+while true; do
+  clawteam --json task list <team> | python3 -c "
+import sys, json
+tasks = json.load(sys.stdin)
+done = sum(1 for t in tasks if t['status'] == 'completed')
+total = len(tasks)
+print(f'{done}/{total} complete')
+if done == total: print('ALL DONE'); sys.exit(0)
+"
+  # Check for messages from workers
+  clawteam inbox receive <team>
+  # IMPORTANT: Send a mid-progress update to the user when roughly half the tasks are done
+  sleep 30
+done
 ```
 
-### Model Provider Setup
+### Phase 5: Converge & Report
 
-For detailed provider setup, see [references/providers.md](references/providers.md).
+**IMPORTANT**: Proactively deliver results to the user as soon as all tasks complete. Do NOT wait for the user to ask. Include the final output, a summary, and cost/timing stats. ALWAYS merge worktrees and clean up.
 
 ```bash
-# Set default model
-openclaw models set anthropic/claude-sonnet-4-5
-
-# List available models
-openclaw models list --all
-
-# Check auth/token status
-openclaw models status --probe
-
-# Add auth interactively
-openclaw models auth add
+# After all tasks complete — do ALL of these steps:
+clawteam board show <team>           # Final status
+clawteam cost show <team>            # Total cost — include in report to user
+clawteam task stats <team>           # Timing stats — include in report to user
+# Merge each worker's branch back to main
+for agent in <agent1> <agent2> ...; do
+  clawteam workspace merge <team> --agent $agent
+done
+clawteam team cleanup <team> --force  # Clean up — ALWAYS do this last
+# Then: send the final deliverables to the user immediately
 ```
 
-Config example:
+### Decision Rules for the Leader
+- **Independent tasks** → spawn workers in parallel
+- **Sequential tasks** → use `--blocked-by` to chain them; ClawTeam auto-unblocks
+- **Worker asks for help** → check inbox, provide guidance via `inbox send`
+- **Worker stuck** → check task status; if `in_progress` too long, send a nudge via `inbox send`
+- **Worker done** → verify result via inbox message, then move to next phase
+- **All done** → merge worktrees, deliver results to user proactively, then cleanup
+- **Always** → start background monitoring immediately after spawn; never wait for user to ask for status
 
-```json5
-{
-  agents: {
-    defaults: {
-      model: {
-        primary: "anthropic/claude-sonnet-4-5",
-        fallbacks: ["openai/gpt-5.2"],
-      },
-    },
-  },
-}
-```
+## Data Location
 
-### Multi-Agent Routing
-
-For detailed multi-agent config, see [references/multi_agent.md](references/multi_agent.md).
-
-```bash
-openclaw agents add <id>                # Create agent
-openclaw agents list --bindings         # Show agent-channel bindings
-openclaw agents delete <id>             # Remove agent
-```
-
-### Nodes (iOS / Android / macOS / Headless)
-
-For detailed node setup, see [references/nodes.md](references/nodes.md).
-
-```bash
-openclaw nodes status                   # List connected nodes
-openclaw nodes describe --node <id>     # Node capabilities
-openclaw devices list                   # Pending device approvals
-openclaw devices approve <requestId>    # Approve a device
-openclaw node run --host <host> --port 18789  # Start headless node host
-```
-
-### Security
-
-For detailed security hardening, see [references/security.md](references/security.md).
-For secrets management (SecretRef, vault integration), see [references/secrets.md](references/secrets.md).
-For sandboxing (Docker isolation for tools), see [references/sandboxing.md](references/sandboxing.md).
-For full config field reference, see [references/config_reference.md](references/config_reference.md).
-For remote access (SSH, Tailscale, VPN), see [references/remote_access.md](references/remote_access.md).
-
-```bash
-openclaw security audit                 # Check posture
-openclaw security audit --deep          # Live gateway probe
-openclaw security audit --fix           # Auto-fix safe issues
-openclaw secrets reload                 # Re-resolve secret refs
-openclaw secrets audit                  # Scan for plaintext leaks
-```
-
-### Update / Uninstall
-
-For detailed installation, updating, rollback, and migration guide, see [references/install.md](references/install.md).
-
-```bash
-# Install (recommended)
-curl -fsSL https://openclaw.ai/install.sh | bash
-
-# Update
-openclaw update                    # Self-update command
-# Or: npm install -g openclaw@latest
-openclaw doctor                    # Run after update to apply migrations
-
-# Uninstall
-openclaw uninstall
-```
-
-## Tools Reference
-
-For detailed per-tool documentation, see [references/tools.md](references/tools.md).
-
-For specific tools, see:
-- [references/exec.md](references/exec.md) — Exec tool deep-dive
-- [references/exec_approvals.md](references/exec_approvals.md) — Exec approvals and allowlists
-- [references/browser.md](references/browser.md) — Browser automation deep-dive
-- [references/web_tools.md](references/web_tools.md) — Web search/fetch with multiple providers
-- [references/lobster.md](references/lobster.md) — Lobster workflow runtime
-- [references/llm_task.md](references/llm_task.md) — LLM Task for structured JSON output
-- [references/openprose.md](references/openprose.md) — OpenProse multi-agent programs
-- [references/plugins.md](references/plugins.md) — Plugin system (install, author, distribute)
-- [references/skills.md](references/skills.md) — Skills system (load, config, ClawHub)
-
-For ACP agents (Codex, Claude Code, Gemini CLI, etc.), see [references/acp_agents.md](references/acp_agents.md).
-For Diffs plugin and Firecrawl anti-bot fallback, see [references/diffs_firecrawl.md](references/diffs_firecrawl.md).
-For chat slash commands (/new, /model, /acp, etc.), see [references/slash_commands.md](references/slash_commands.md).
-For thinking levels (/think, /verbose, /reasoning), see [references/thinking.md](references/thinking.md).
-For polls (Telegram, WhatsApp, Discord, MS Teams), see [references/polls.md](references/polls.md).
-For Talk Mode and Voice Wake, see [references/voice.md](references/voice.md).
-For Gateway architecture and wire protocol, see [references/architecture.md](references/architecture.md).
-For agent runtime and loop details, see [references/agent_runtime.md](references/agent_runtime.md).
-For command queue system, see [references/queue.md](references/queue.md).
-For model failover and OAuth, see [references/model_failover.md](references/model_failover.md).
-For ClawHub skill registry, see [references/clawhub.md](references/clawhub.md).
-For presence and discovery, see [references/presence_discovery.md](references/presence_discovery.md).
-For streaming and chunking, see [references/streaming.md](references/streaming.md).
-For Gateway internals (network model, lock, health, doctor, logging), see [references/gateway_internals.md](references/gateway_internals.md).
-For heartbeat system, see [references/heartbeat.md](references/heartbeat.md).
-For Bonjour/mDNS discovery details, see [references/bonjour.md](references/bonjour.md).
-For Gateway node pairing, see [references/pairing.md](references/pairing.md).
-For Terminal UI (TUI), see [references/tui.md](references/tui.md).
-For media (camera, images, audio), see [references/media.md](references/media.md).
-For channel routing and session keys, see [references/channel_routing.md](references/channel_routing.md).
-
-**Tool profiles**: `minimal`, `coding`, `messaging`, `full` (default).
-
-**Tool groups** (for allow/deny):
-- `group:runtime` — exec, bash, process
-- `group:fs` — read, write, edit, apply_patch
-- `group:sessions` — sessions_list/history/send/spawn, session_status
-- `group:memory` — memory_search, memory_get
-- `group:web` — web_search, web_fetch
-- `group:ui` — browser, canvas
-- `group:automation` — cron, gateway
-- `group:messaging` — message
-- `group:nodes` — nodes
-- `group:openclaw` — all built-in OpenClaw tools (excludes provider plugins)
-
-## Common Failure Signatures
-
-| Error | Cause | Fix |
-|---|---|---|
-| `refusing to bind gateway ... without auth` | Non-loopback bind without token | Set `gateway.auth.token` or `gateway.auth.password` |
-| `another gateway instance is already listening` / `EADDRINUSE` | Port conflict | `openclaw gateway --force` or change port |
-| `Gateway start blocked: set gateway.mode=local` | Local mode not enabled | Set `gateway.mode="local"` |
-| `unauthorized` / reconnect loop | Token/password mismatch | Check `OPENCLAW_GATEWAY_TOKEN` or config auth |
-| `device identity required` | Missing device auth | Ensure client completes connect.challenge flow |
-| No replies from bot | Pairing/allowlist/mention gating | Check `openclaw pairing list`, DM policy, mention patterns |
-| `Embedding provider authentication failed (401)` | `.env` has placeholder API key (e.g. `your-jina-api-key-here`) | Replace with real API key in `~/.openclaw/.env`, restart Gateway |
-| `config change requires gateway restart (plugins.*)` | Plugin config changes can't hot-reload | Full `openclaw gateway restart` or `launchctl kickstart -k` |
-| `Bootstrap failed: 5: Input/output error` | LaunchAgent plist in stale/stuck state | `openclaw gateway install` then `launchctl kickstart -k gui/$(id -u)/ai.openclaw.gateway` |
-| `Missing env var "X" referenced at config path: ...` | `.env` missing or variable not defined | Add variable to `~/.openclaw/.env` and restart Gateway |
-
-## Environment Variables
-
-| Variable | Purpose |
-|---|---|
-| `OPENCLAW_GATEWAY_TOKEN` | Gateway auth token |
-| `OPENCLAW_GATEWAY_PASSWORD` | Gateway auth password |
-| `OPENCLAW_GATEWAY_PORT` | Override gateway port |
-| `OPENCLAW_CONFIG_PATH` | Override config file path |
-| `OPENCLAW_STATE_DIR` | Override state directory |
-| `OPENCLAW_HOME` | Override home directory |
-| `OPENCLAW_LOAD_SHELL_ENV` | Import shell env (set to `1`) |
-| `OPENCLAW_VERBOSE` | Verbose logging |
-| `OPENCLAW_LOG_FILE` | File logging path |
-| `OPENCLAW_LOG_LEVEL` | Log level control |
-| `OPENCLAW_SHELL` | Set by OpenClaw in exec/acp/tui runtimes |
-| `BRAVE_API_KEY` | For web_search tool |
-| `FIRECRAWL_API_KEY` | For Firecrawl anti-bot fallback |
-| `ELEVENLABS_API_KEY` | For Talk Mode TTS |
-| `ELEVENLABS_VOICE_ID` | Default voice for Talk Mode |
-| `CLAWHUB_TOKEN` | ClawHub API token for CI/automation |
-| `CLAWHUB_WORKDIR` | ClawHub working directory override |
-| `OLLAMA_API_KEY` | For Ollama embeddings provider |
-
+All state stored in `~/.clawteam/`:
+- Teams: `~/.clawteam/teams/<team>/config.json`
+- Tasks: `~/.clawteam/tasks/<team>/task-<id>.json` (with `fcntl` file locking for concurrent safety)
+- Plans: `~/.clawteam/plans/<team>/<agent>-<plan_id>.md` (team-scoped, isolated per team)
+- Messages: `~/.clawteam/teams/<team>/inboxes/<agent>/msg-*.json`
+- Costs: `~/.clawteam/costs/<team>/`

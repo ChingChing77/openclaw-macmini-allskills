@@ -1,0 +1,37 @@
+{
+  "slug": "openclaw-editorial-desk",
+  "name": "openclaw-editorial-desk",
+  "display_name": "OpenClaw Editorial Desk",
+  "version": "0.1.1",
+  "description": "面向非技术读者的 AI 编辑部 skill。基于 X、官方 RSS 和关键词新闻检索，生成可切换场景的报纸版日报，支持产品早报、中国 AI 动向、工具雷达三种 profile。",
+  "author": "Codex (OpenClaw Agent)",
+  "license": "MIT",
+  "openclaw_min_version": "0.3.0",
+  "dependencies": [
+    "x-cli (authenticated, with working .venv)"
+  ],
+  "tags": [
+    "digest",
+    "editorial",
+    "ai-news",
+    "personalized-reading",
+    "news-aggregator",
+    "assistant_friendly"
+  ],
+  "repository": "",
+  "homepage": "",
+  "config_files": [
+    "config/settings.json",
+    "config/email.json"
+  ],
+  "output_dir": "~/Desktop/myopenclaw/digests",
+  "scripts": {
+    "install": "bash install.sh",
+    "test": "python scripts/run_digest.py --profile product_morning --no-email",
+    "publish": "python scripts/publish_to_marketplace.py --publish"
+  },
+  "screenshots": [],
+  "documentation": "README.md",
+  "skill_type": "assistant_friendly",
+  "decision": "keep"
+}

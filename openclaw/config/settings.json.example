@@ -1,0 +1,7 @@
+{
+  "output_root": "~/Desktop/myopenclaw",
+  "timezone": "Asia/Shanghai",
+  "x_cli_dir": "~/.openclaw/workspace/skills/x-cli",
+  "email_enabled": false,
+  "default_recipient": ""
+}

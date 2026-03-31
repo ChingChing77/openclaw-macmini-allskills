@@ -1,0 +1,149 @@
+{
+  "reader_profile": {
+    "summary": "重点看值得点开的 AI 工具、插件和工作流变化。",
+    "prefer": ["能直接上手的工具", "办公和生活场景", "插件/扩展/自动化", "对普通用户有价值的使用方式"],
+    "avoid": ["纯代码工程话题", "企业销售口径", "没有具体使用场景的抽象讨论"]
+  },
+  "fetch_plan": {
+    "x_timeline": {
+      "enabled": true,
+      "count": 100
+    },
+    "external_hours_back": 72
+  },
+  "core_sources": [
+    {"handle": "testingcatalog", "tier": "core", "topics": ["product", "launch", "news"], "signal_weight": 0.9, "noise_penalty": 0.14, "reason": "工具和产品更新快"},
+    {"handle": "NotionHQ", "tier": "core", "topics": ["productivity", "workflow", "office"], "signal_weight": 0.8, "noise_penalty": 0.18, "reason": "办公场景样本"},
+    {"handle": "KimiProduct", "tier": "core", "topics": ["china", "product", "consumer"], "signal_weight": 0.78, "noise_penalty": 0.16, "reason": "面向普通用户的产品"},
+    {"handle": "shao__meng", "tier": "watch", "topics": ["commentary", "product"], "signal_weight": 0.66, "noise_penalty": 0.2, "reason": "中文工具解读"},
+    {"handle": "dotey", "tier": "watch", "topics": ["commentary", "product"], "signal_weight": 0.62, "noise_penalty": 0.22, "reason": "中文工具解读"},
+    {"handle": "OpenAI", "tier": "watch", "topics": ["official", "product"], "signal_weight": 0.64, "noise_penalty": 0.16, "reason": "平台功能变化"},
+    {"handle": "AnthropicAI", "tier": "watch", "topics": ["official", "product"], "signal_weight": 0.62, "noise_penalty": 0.16, "reason": "平台功能变化"}
+  ],
+  "external_sources": [
+    {
+      "source_key": "openai_news",
+      "source_name": "OpenAI News",
+      "driver": "rss",
+      "url": "https://openai.com/news/rss.xml",
+      "max_items": 5,
+      "tier": "watch",
+      "topics": ["official", "org", "product"],
+      "signal_weight": 0.74,
+      "noise_penalty": 0.12
+    },
+    {
+      "source_key": "openai_blog",
+      "source_name": "OpenAI Blog",
+      "driver": "rss",
+      "url": "https://openai.com/blog/rss.xml",
+      "max_items": 5,
+      "tier": "watch",
+      "topics": ["official", "org", "product"],
+      "signal_weight": 0.72,
+      "noise_penalty": 0.14
+    },
+    {
+      "source_key": "google_ai_blog",
+      "source_name": "Google AI Blog",
+      "driver": "rss",
+      "url": "https://blog.google/technology/ai/rss/",
+      "max_items": 5,
+      "tier": "watch",
+      "topics": ["official", "org", "product"],
+      "signal_weight": 0.72,
+      "noise_penalty": 0.14
+    }
+  ],
+  "search_queries": [
+    {
+      "source_key": "tool_watch_global",
+      "source_name": "Google News / 工具上新",
+      "driver": "google_news_rss",
+      "query": "(AI tool OR AI app OR AI assistant OR browser extension) when:2d",
+      "locale": "en-US",
+      "region": "US",
+      "edition": "US:en",
+      "max_items": 8,
+      "tier": "core",
+      "topics": ["news", "tool", "product"],
+      "signal_weight": 0.84,
+      "noise_penalty": 0.16
+    },
+    {
+      "source_key": "tool_watch_productivity",
+      "source_name": "Google News / 办公效率与自动化",
+      "driver": "google_news_rss",
+      "query": "(AI productivity OR automation workflow OR AI writing OR AI meeting assistant) when:2d",
+      "locale": "en-US",
+      "region": "US",
+      "edition": "US:en",
+      "max_items": 8,
+      "tier": "core",
+      "topics": ["news", "workflow", "tool"],
+      "signal_weight": 0.82,
+      "noise_penalty": 0.16
+    },
+    {
+      "source_key": "tool_watch_china",
+      "source_name": "Google News / 中文工具入口",
+      "driver": "google_news_rss",
+      "query": "(Kimi OR 豆包 OR 通义 OR 夸克 OR DeepSeek) (应用 OR 插件 OR 浏览器 OR 搜索 OR 写作 OR 语音) when:3d",
+      "locale": "zh-CN",
+      "region": "CN",
+      "edition": "CN:zh-Hans",
+      "max_items": 6,
+      "tier": "watch",
+      "topics": ["news", "china", "tool", "workflow"],
+      "signal_weight": 0.8,
+      "noise_penalty": 0.16
+    }
+  ],
+  "keyword_indexes": {
+    "tool_discovery": {
+      "label": "工具发现",
+      "weight": 14,
+      "keywords": ["assistant", "extension", "plugin", "workflow", "automation", "tool", "app", "chrome extension", "应用", "工具", "插件", "自动化"]
+    },
+    "work_and_life": {
+      "label": "工作与生活场景",
+      "weight": 12,
+      "keywords": ["browser", "search", "email", "docs", "document", "slides", "spreadsheet", "calendar", "meeting", "presentation", "writing", "design", "video", "image", "voice", "audio", "shopping", "浏览器", "搜索", "邮件", "文档", "表格", "日历", "会议", "写作", "设计", "视频", "图片", "语音"]
+    },
+    "product_launch": {
+      "label": "重要产品发布",
+      "weight": 10,
+      "keywords": ["launch", "launched", "release", "released", "rolling out", "available now", "preview", "推出", "发布", "上线", "功能更新", "new feature"]
+    },
+    "platform_moves": {
+      "label": "平台动作",
+      "weight": 8,
+      "keywords": ["chatgpt", "openai", "claude", "anthropic", "gemini", "kimi", "deepseek", "豆包", "通义", "夸克"]
+    },
+    "company_moves": {
+      "label": "商业信号",
+      "weight": 6,
+      "keywords": ["pricing", "subscription", "enterprise", "partnership", "funding", "融资", "合作", "定价", "订阅", "企业版"]
+    }
+  },
+  "deprioritize_keywords": ["code review", "benchmark", "eval", "evaluation", "inference", "latency", "tokens", "pull request", "github", "sdk", "api docs", "api", "claude code", "coding agent", "codex", "cursor", "vitest", "post-training"],
+  "hard_filters": {
+    "blocked_handles": ["pledis_17", "gamzazmag", "flamehanie", "dwkg0218", "moeum_zip", "hongshuji", "YOGURT_0218", "nobeandraw", "lilyxoxoles", "raffine_svtww", "ph970406", "woonwoocat", "pupuwaifu", "Tetris_mw", "neconomayuge", "vianny_acoustic"],
+    "blocked_terms": ["giveaway", "stan", "fan meeting", "reservation for on-site pick up", "lucky draw", "photo card", "세븐틴", "SEVENTEEN", "pickup reservation"]
+  },
+  "score_rules": {
+    "base": 8,
+    "core_source_bonus": 17,
+    "watch_source_bonus": 7,
+    "multiple_keyword_groups_bonus": 6,
+    "engagement_like_divisor": 280,
+    "engagement_retweet_divisor": 80,
+    "retweet_penalty": 10,
+    "short_generic_penalty": 10,
+    "official_source_fact_bonus": 3,
+    "opinion_penalty": 4,
+    "deprioritize_penalty": 5,
+    "require_source_or_keyword": true,
+    "min_digest_score": 22
+  }
+}

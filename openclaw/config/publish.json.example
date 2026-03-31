@@ -1,0 +1,7 @@
+{
+  "openclawmp": {
+    "api_base": "https://openclawmp.cc/api/v1",
+    "token": "sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "device_id": "device-xxxxxxxx"
+  }
+}

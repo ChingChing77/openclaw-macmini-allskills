@@ -1,0 +1,32 @@
+{
+  "default_profile": "product_morning",
+  "profiles": {
+    "product_morning": {
+      "title": "产品早报",
+      "subtitle": "AI 产品与公司晨报",
+      "kicker": "Charlie's Product Desk",
+      "description": "适合非技术读者，重点看 AI 产品、公司动作和真实可用场景。",
+      "focus_line": "今天先看产品、平台和公司动作，再决定哪些值得深挖。",
+      "output_prefix": "product-morning",
+      "config_relpath": "config/profiles/product_morning.json"
+    },
+    "china_ai_watch": {
+      "title": "中国 AI 动向",
+      "subtitle": "中国公司、产品与商业信号",
+      "kicker": "Charlie's China AI Desk",
+      "description": "重点看中国 AI 公司、产品上线、融资与组织动作。",
+      "focus_line": "今天优先判断中国 AI 公司谁在动、怎么动、对市场意味着什么。",
+      "output_prefix": "china-ai-watch",
+      "config_relpath": "config/profiles/china_ai_watch.json"
+    },
+    "tool_watch": {
+      "title": "工具雷达",
+      "subtitle": "值得点开的 AI 工具与场景变化",
+      "kicker": "Charlie's Tool Radar",
+      "description": "重点看工具、插件、自动化与工作流场景。",
+      "focus_line": "今天先看哪些工具真的能用，再看它们进入了哪些工作场景。",
+      "output_prefix": "tool-watch",
+      "config_relpath": "config/profiles/tool_watch.json"
+    }
+  }
+}
