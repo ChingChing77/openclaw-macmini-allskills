@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "type": "skill",
+  "name": "memory-lancedb-pro",
+  "displayName": "🧠 memory-lancedb-pro Skill",
+  "version": "1.0.0",
+  "author": "jyj545",
+  "authorId": "u-a9ee2c8cca18436ca94a",
+  "description": "Memory Lancedb Pro",
+  "tags": [],
+  "category": "",
+  "installedFrom": "openclawmp",
+  "registryId": "s-116a7affd2d0fd73",
+  "hasPackage": true
+}

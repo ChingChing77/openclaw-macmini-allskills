@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "type": "skill",
+  "name": "self-improving-agent",
+  "displayName": "自我改进智能体",
+  "version": "1.0.11",
+  "author": "pskoett",
+  "authorId": "u-4d891a8aae69c4b6",
+  "description": "捕捉学习内容、错误和修正以实现持续改进，适用于命令失败、用户纠正、请求新能力、外部工具故障等情况，执行主要任务前应回顾学习内容。",
+  "tags": [
+    "self",
+    "improvement"
+  ],
+  "category": "",
+  "installedFrom": "openclawmp",
+  "registryId": "s-15870409dd64e5cc",
+  "hasPackage": true
+}

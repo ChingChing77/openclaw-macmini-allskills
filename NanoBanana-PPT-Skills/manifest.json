@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "type": "skill",
+  "name": "NanoBanana-PPT-Skills",
+  "displayName": "NanoBanana-PPT-Skills",
+  "version": "1.0.0",
+  "author": "op7418",
+  "authorId": "u-756d94f416863f3b",
+  "description": "NanoBanana PPT Skills 基于 AI 自动生成高质量 PPT 图片和视频的强大工具，支持智能转场和交互式播放",
+  "tags": [],
+  "category": "设计/视觉",
+  "installedFrom": "openclawmp",
+  "registryId": "s-9545c9fd45e2b78a",
+  "hasPackage": true
+}

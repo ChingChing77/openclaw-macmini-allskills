@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "type": "skill",
+  "name": "auto-updater",
+  "displayName": "自动更新技能",
+  "version": "1.0.0",
+  "author": "maximeprades",
+  "authorId": "u-f77f1a0f5cf6ed9d",
+  "description": "每日自动更新Clawdbot和所有已安装技能。通过cron运行，检查更新，应用更新，并向用户发送变更摘要。",
+  "tags": [
+    "auto",
+    "updater"
+  ],
+  "category": "",
+  "installedFrom": "openclawmp",
+  "registryId": "s-f7b3d4fde0292279",
+  "hasPackage": true
+}
